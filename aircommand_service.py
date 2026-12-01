@@ -21,6 +21,7 @@ from mediapipe.tasks.python import vision
 from app_settings import AppSettings, LocalExecutionLogger, SettingsManager
 from guesture_test import (
     CONFIG_PATH,
+    DualHandControlManager,
     GestureStabilizer,
     HAND_COLORS,
     MAX_HANDS,
@@ -55,10 +56,16 @@ class AirCommandService:
         self._stop_event = threading.Event()
         self._worker: Optional[threading.Thread] = None
 
-        # Safe startup defaults: PAUSED & DRY_RUN
+        # Safe startup defaults: STANDBY app_state & DRY_RUN mode
         self.mode: str = "DRY_RUN"  # "DRY_RUN" or "LIVE"
-        self.is_paused: bool = True
+        self.is_paused: bool = False  # Emergency pause override
         self.testing_mode: bool = False  # Disables shortcut execution while testing gestures
+
+        self.control_manager = DualHandControlManager(
+            activation_hold_s=self.settings.activation_hold_ms / 1000.0,
+            standby_hold_s=self.settings.standby_hold_ms / 1000.0,
+            require_release=self.settings.require_control_release,
+        )
 
         self.camera_status: str = "STOPPED"
         self.last_action_text: str = "NONE"
@@ -115,6 +122,9 @@ class AirCommandService:
                 stab.stability_duration = new_settings.global_hold_ms / 1000.0
                 stab.cooldown_duration = new_settings.global_cooldown_ms / 1000.0
                 stab.release_duration = new_settings.release_ms / 1000.0
+            self.control_manager.activation_hold_s = max(0.2, new_settings.activation_hold_ms / 1000.0)
+            self.control_manager.standby_hold_s = max(0.2, new_settings.standby_hold_ms / 1000.0)
+            self.control_manager.require_release = new_settings.require_control_release
 
         if restart_camera and self.is_running():
             self.stop()
@@ -162,6 +172,20 @@ class AirCommandService:
                 stab.reset(require_release=True)
             self.logger.log(f"[CONTROL] Mode changed to {mode}; fresh release required.")
 
+    def set_app_state(self, state: str) -> None:
+        if state not in {"STANDBY", "ACTIVE"}:
+            raise ValueError("State must be STANDBY or ACTIVE")
+        with self._lock:
+            self.control_manager.app_state = state
+            self.control_manager.hold_start = None
+            self.control_manager.control_status = "IDLE"
+            self.control_manager.control_progress = 0.0
+            if state == "STANDBY":
+                self.shortcut_manager.keyboard_engine.cancel_pending()
+            for stab in self.stabilizers.values():
+                stab.reset(require_release=True)
+            self.logger.log(f"[CONTROL] App state set to {state}.")
+
     def set_testing_mode(self, testing: bool) -> None:
         with self._lock:
             self.testing_mode = testing
@@ -171,6 +195,9 @@ class AirCommandService:
     def get_snapshot(self) -> Dict[str, Any]:
         with self._lock:
             return {
+                "app_state": self.control_manager.app_state,
+                "control_status": self.control_manager.control_status,
+                "control_progress": self.control_manager.control_progress,
                 "mode": self.mode,
                 "is_paused": self.is_paused,
                 "testing_mode": self.testing_mode,
@@ -181,6 +208,140 @@ class AirCommandService:
                 "active_shortcuts": len(self.shortcut_manager.mappings),
                 "history": list(self.logger.history[:20]),
             }
+
+    def process_frame_gestures(self, detected_raw: Dict[str, str], current_time: float) -> None:
+        """Process classified Left/Right raw gestures in strict priority order.
+
+        1. Evaluate dual-hand system control gestures (ROCK -> ACTIVE, OK -> STANDBY).
+        2. Update activation / standby hold timers & handle state transitions.
+        3. Only if ACTIVE and not suppressed/paused, evaluate user-configured shortcuts.
+        """
+        left_detected = "Left" in detected_raw
+        right_detected = "Right" in detected_raw
+        left_raw = detected_raw.get("Left", "NONE")
+        right_raw = detected_raw.get("Right", "NONE")
+
+        new_states = self._empty_hand_states()
+
+        with self._lock:
+            transitioned_to, suppress_normal, ctrl_status, ctrl_progress = self.control_manager.evaluate(
+                left_detected=left_detected,
+                left_gesture=left_raw,
+                right_detected=right_detected,
+                right_gesture=right_raw,
+                current_time=current_time,
+            )
+
+            if transitioned_to == "ACTIVE":
+                for stab in self.stabilizers.values():
+                    stab.reset(require_release=True)
+                self.last_action_text = "[SYSTEM] Activated (ACTIVE mode)"
+                self.last_action_success = True
+                self.logger.log("[SYSTEM] Dual-hand ROCK confirmed -> ACTIVE mode.")
+            elif transitioned_to == "STANDBY":
+                cancelled = self.shortcut_manager.keyboard_engine.cancel_pending()
+                for stab in self.stabilizers.values():
+                    stab.reset(require_release=True)
+                self.last_action_text = f"[SYSTEM] Entered STANDBY (cancelled {cancelled} pending)"
+                self.last_action_success = True
+                self.logger.log(f"[SYSTEM] Dual-hand OK confirmed -> STANDBY mode (cancelled {cancelled} pending).")
+
+            is_active = (self.control_manager.app_state == "ACTIVE")
+            paused = self.is_paused
+            testing = self.testing_mode
+            live_mode = (self.mode == "LIVE")
+
+            events_to_dispatch: list[tuple[str, str]] = []
+
+            for hand_name in ("Left", "Right"):
+                if hand_name not in detected_raw:
+                    self.stabilizers[hand_name].on_tracking_lost(current_time)
+                    continue
+
+                raw_gesture = detected_raw[hand_name]
+
+                if not is_active or suppress_normal:
+                    # Keep stabilizer reset so stale frames cannot leak into ACTIVE
+                    self.stabilizers[hand_name].reset(require_release=False)
+                    status_label = ctrl_status if suppress_normal else "STANDBY"
+                    new_states[hand_name] = {
+                        "detected": True,
+                        "raw": raw_gesture,
+                        "stable": "NONE",
+                        "status": status_label,
+                        "progress": ctrl_progress if suppress_normal else 0.0,
+                        "assigned_shortcut": "Disabled (STANDBY)" if not is_active else "System Control",
+                    }
+                    continue
+
+                mapping = self.shortcut_manager.get_mapping_for_gesture(hand_name, raw_gesture)
+                hold_s = (mapping.hold_ms / 1000.0) if mapping else None
+                cd_s = (mapping.cooldown_ms / 1000.0) if mapping else None
+                trig_mode = mapping.trigger_mode if mapping else "once"
+
+                stab = self.stabilizers[hand_name]
+                stable_gesture, status, event = stab.update(
+                    raw_gesture,
+                    current_time,
+                    hold_duration=hold_s,
+                    cooldown_duration=cd_s,
+                    trigger_mode=trig_mode,
+                )
+                active_mapping = self.shortcut_manager.get_mapping_for_gesture(
+                    hand_name,
+                    stable_gesture if stable_gesture != "NONE" else raw_gesture,
+                )
+                assigned_label = (
+                    f"{active_mapping.name} ({active_mapping.hotkey})"
+                    if active_mapping
+                    else "Unmapped"
+                )
+                new_states[hand_name] = {
+                    "detected": True,
+                    "raw": raw_gesture,
+                    "stable": stable_gesture,
+                    "status": status,
+                    "progress": stab.progress,
+                    "assigned_shortcut": assigned_label,
+                }
+                if event is not None:
+                    events_to_dispatch.append((hand_name, event))
+
+            self.hand_states = new_states
+
+        # Dispatch confirmed events outside lock, re-checking centralized ACTIVE state
+        for hand_name, event in events_to_dispatch:
+            with self._lock:
+                still_active = (self.control_manager.app_state == "ACTIVE") and not self.is_paused
+                testing = self.testing_mode
+                live_mode = (self.mode == "LIVE")
+
+            if not still_active:
+                msg = f"[BLOCKED] Ignored {hand_name}:{event} (STANDBY/PAUSED)"
+                self.logger.log(msg)
+                with self._lock:
+                    self.last_action_text = msg
+                    self.last_action_success = None
+                continue
+
+            if testing:
+                msg = f"[TEST MODE] {hand_name}:{event} (execution suppressed)"
+                with self._lock:
+                    self.last_action_text = msg
+                    self.last_action_success = None
+                continue
+
+            res = self.shortcut_manager.handle_event(
+                hand_name,
+                event,
+                live_execution=live_mode,
+                async_exec=live_mode,
+                callback=self._on_async_result if live_mode else None,
+            )
+            with self._lock:
+                self.last_action_text = res.message
+                if not live_mode:
+                    self.last_action_success = (res.status == "DRY_RUN")
 
     def get_latest_frame_rgb(self) -> Optional[np.ndarray]:
         with self._lock:
@@ -250,87 +411,20 @@ class AirCommandService:
                 result = detector.detect(mp_image)
                 current_time = time.monotonic()
 
-                new_states = self._empty_hand_states()
-                detected_hands = set()
+                detected_raw: Dict[str, str] = {}
 
                 if result.hand_landmarks:
                     for hand_index, landmarks in enumerate(result.hand_landmarks):
                         hand_name = normalize_handedness(result.handedness[hand_index][0].category_name)
-                        if hand_name not in new_states:
+                        if hand_name not in ("Left", "Right"):
                             continue
-                        detected_hands.add(hand_name)
                         raw_gesture = recognize_gesture(landmarks)
-
-                        mapping = self.shortcut_manager.get_mapping_for_gesture(hand_name, raw_gesture)
-                        hold_s = (mapping.hold_ms / 1000.0) if mapping else None
-                        cd_s = (mapping.cooldown_ms / 1000.0) if mapping else None
-                        trig_mode = mapping.trigger_mode if mapping else "once"
-
-                        with self._lock:
-                            stab = self.stabilizers[hand_name]
-                            stable_gesture, status, event = stab.update(
-                                raw_gesture,
-                                current_time,
-                                hold_duration=hold_s,
-                                cooldown_duration=cd_s,
-                                trigger_mode=trig_mode,
-                            )
-                            progress = stab.progress
-                            paused = self.is_paused
-                            testing = self.testing_mode
-                            live_mode = (self.mode == "LIVE")
-
-                        active_mapping = self.shortcut_manager.get_mapping_for_gesture(
-                            hand_name,
-                            stable_gesture if stable_gesture != "NONE" else raw_gesture,
-                        )
-                        assigned_label = (
-                            f"{active_mapping.name} ({active_mapping.hotkey})"
-                            if active_mapping
-                            else "Unmapped"
-                        )
-
-                        new_states[hand_name] = {
-                            "detected": True,
-                            "raw": raw_gesture,
-                            "stable": stable_gesture,
-                            "status": status,
-                            "progress": progress,
-                            "assigned_shortcut": assigned_label,
-                        }
-
-                        if event is not None:
-                            if testing:
-                                msg = f"[TEST MODE] {hand_name}:{event} (execution suppressed)"
-                                with self._lock:
-                                    self.last_action_text = msg
-                                    self.last_action_success = None
-                            elif paused:
-                                msg = f"[PAUSED] Ignored {hand_name}:{event}"
-                                self.logger.log(msg)
-                                with self._lock:
-                                    self.last_action_text = msg
-                                    self.last_action_success = None
-                            else:
-                                res = self.shortcut_manager.handle_event(
-                                    hand_name,
-                                    event,
-                                    live_execution=live_mode,
-                                    async_exec=live_mode,
-                                    callback=self._on_async_result if live_mode else None,
-                                )
-                                with self._lock:
-                                    self.last_action_text = res.message
-                                    if not live_mode:
-                                        self.last_action_success = (res.status == "DRY_RUN")
-
+                        detected_raw[hand_name] = raw_gesture
                         draw_hand(frame, landmarks, HAND_COLORS[hand_name])
 
+                self.process_frame_gestures(detected_raw, current_time)
+
                 with self._lock:
-                    for hand_name in ("Left", "Right"):
-                        if hand_name not in detected_hands:
-                            self.stabilizers[hand_name].on_tracking_lost(current_time)
-                    self.hand_states = new_states
                     self.camera_status = "CONNECTED"
                     self.latest_frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 

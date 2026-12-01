@@ -414,6 +414,113 @@ class GestureStabilizer:
 
 
 # ==========================================
+# DUAL-HAND ACTIVATION & STANDBY CONTROLLER
+# ==========================================
+
+ACTIVATION_HOLD_DURATION = 1.0  # 1000 ms
+STANDBY_HOLD_DURATION = 1.0     # 1000 ms
+
+
+class DualHandControlManager:
+    """Centralized STANDBY <-> ACTIVE state machine using dual-hand ROCK / OK gestures."""
+
+    def __init__(
+        self,
+        activation_hold_s: float = ACTIVATION_HOLD_DURATION,
+        standby_hold_s: float = STANDBY_HOLD_DURATION,
+        require_release: bool = True,
+        activation_gesture: str = "ROCK SIGN",
+        standby_gesture: str = "OK SIGN",
+    ) -> None:
+        self.activation_hold_s = max(0.2, float(activation_hold_s))
+        self.standby_hold_s = max(0.2, float(standby_hold_s))
+        self.require_release = bool(require_release)
+        self.activation_gesture = activation_gesture
+        self.standby_gesture = standby_gesture
+
+        # Always start in STANDBY
+        self.app_state: str = "STANDBY"
+        self.hold_start: float | None = None
+        self.pending_target_state: str | None = None
+        self.awaiting_release_gesture: str | None = None
+        self.control_status: str = "IDLE"
+        self.control_progress: float = 0.0
+
+    def evaluate(
+        self,
+        left_detected: bool,
+        left_gesture: str,
+        right_detected: bool,
+        right_gesture: str,
+        current_time: float,
+    ) -> tuple[str | None, bool, str, float]:
+        """Evaluate dual-hand system control gestures in priority order.
+
+        Returns:
+            (transitioned_to, suppress_normal_shortcuts, control_status, control_progress)
+        """
+        # 1. Enforce release of previous control gesture on both hands before normal shortcuts
+        if self.awaiting_release_gesture is not None:
+            still_holding_left = left_detected and left_gesture == self.awaiting_release_gesture
+            still_holding_right = right_detected and right_gesture == self.awaiting_release_gesture
+            if still_holding_left or still_holding_right:
+                self.control_status = "AWAITING_RELEASE"
+                self.control_progress = 1.0
+                return (None, True, self.control_status, self.control_progress)
+            self.awaiting_release_gesture = None
+
+        # 2. Determine which dual-hand control gesture applies in the current state
+        if self.app_state == "STANDBY":
+            target_gesture = self.activation_gesture
+            target_state = "ACTIVE"
+            hold_required = self.activation_hold_s
+            active_status = "ACTIVATING"
+        else:
+            target_gesture = self.standby_gesture
+            target_state = "STANDBY"
+            hold_required = self.standby_hold_s
+            active_status = "ENTERING_STANDBY"
+
+        both_matching = (
+            left_detected
+            and right_detected
+            and left_gesture == target_gesture
+            and right_gesture == target_gesture
+        )
+
+        if not both_matching:
+            self.hold_start = None
+            self.pending_target_state = None
+            self.control_status = "IDLE"
+            self.control_progress = 0.0
+            return (None, False, self.control_status, self.control_progress)
+
+        # 3. Both hands hold the control gesture -> update monotonic elapsed timer
+        if self.hold_start is None or self.pending_target_state != target_state:
+            self.hold_start = current_time
+            self.pending_target_state = target_state
+
+        elapsed = max(0.0, current_time - self.hold_start)
+        progress = min(1.0, elapsed / hold_required)
+
+        if elapsed >= hold_required:
+            self.app_state = target_state
+            self.hold_start = None
+            self.pending_target_state = None
+            if self.require_release:
+                self.awaiting_release_gesture = target_gesture
+                self.control_status = "AWAITING_RELEASE"
+            else:
+                self.control_status = "IDLE"
+            self.control_progress = 1.0
+            return (target_state, True, self.control_status, self.control_progress)
+
+        self.control_status = active_status
+        self.control_progress = progress
+        return (None, True, self.control_status, self.control_progress)
+
+
+# ==========================================
 # DRAW HAND LANDMARKS
 # ==========================================
 

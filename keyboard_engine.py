@@ -213,6 +213,18 @@ class KeyboardEngine:
         self.start_worker()
         self._queue.put((action_spec, callback))
 
+    def cancel_pending(self) -> int:
+        """Drain any queued but not-yet-started actions (e.g. on STANDBY transition)."""
+        cancelled = 0
+        while True:
+            try:
+                self._queue.get_nowait()
+                self._queue.task_done()
+                cancelled += 1
+            except queue.Empty:
+                break
+        return cancelled
+
     def execute_hotkey(self, hotkey: str) -> ExecutionResult:
         """Legacy helper: execute a hotkey string."""
         return self.execute_action({"type": "hotkey", "keys": [k.strip() for k in hotkey.split("+") if k.strip()]})

@@ -1,20 +1,123 @@
 {
-  "version": "1.0",
-  "mappings": {
-    "Left:PEACE SIGN": {
+  "version": "2.0",
+  "mappings": [
+    {
+      "id": "shortcut_001",
       "name": "Copy",
-      "action_type": "hotkey",
-      "hotkey": "ctrl+c"
+      "hand": "Left",
+      "gesture": "POINTING UP",
+      "action": {
+        "type": "hotkey",
+        "keys": [
+          "ctrl",
+          "c"
+        ]
+      },
+      "hold_ms": 500,
+      "cooldown_ms": 800,
+      "trigger_mode": "once",
+      "enabled": true
     },
-    "Right:PEACE SIGN": {
+    {
+      "id": "shortcut_002",
       "name": "Paste",
-      "action_type": "hotkey",
-      "hotkey": "ctrl+v"
+      "hand": "Left",
+      "gesture": "PEACE SIGN",
+      "action": {
+        "type": "hotkey",
+        "keys": [
+          "ctrl",
+          "v"
+        ]
+      },
+      "hold_ms": 500,
+      "cooldown_ms": 800,
+      "trigger_mode": "once",
+      "enabled": true
     },
-    "Right:THUMBS UP": {
+    {
+      "id": "shortcut_003",
       "name": "Save",
-      "action_type": "hotkey",
-      "hotkey": "ctrl+s"
+      "hand": "Left",
+      "gesture": "THUMBS UP",
+      "action": {
+        "type": "hotkey",
+        "keys": [
+          "ctrl",
+          "s"
+        ]
+      },
+      "hold_ms": 500,
+      "cooldown_ms": 800,
+      "trigger_mode": "once",
+      "enabled": true
+    },
+    {
+      "id": "shortcut_004",
+      "name": "select all",
+      "hand": "Left",
+      "gesture": "FOUR FINGERS",
+      "action": {
+        "type": "hotkey",
+        "keys": [
+          "ctrl",
+          "a"
+        ]
+      },
+      "hold_ms": 500,
+      "cooldown_ms": 800,
+      "trigger_mode": "once",
+      "enabled": true
+    },
+    {
+      "id": "shortcut_005",
+      "name": "enter",
+      "hand": "Right",
+      "gesture": "THUMBS UP",
+      "action": {
+        "type": "hotkey",
+        "keys": [
+          "enter"
+        ]
+      },
+      "hold_ms": 500,
+      "cooldown_ms": 800,
+      "trigger_mode": "once",
+      "enabled": true
+    },
+    {
+      "id": "shortcut_006",
+      "name": "switch",
+      "hand": "Left",
+      "gesture": "OK SIGN",
+      "action": {
+        "type": "hotkey",
+        "keys": [
+          "alt",
+          "tab"
+        ]
+      },
+      "hold_ms": 500,
+      "cooldown_ms": 800,
+      "trigger_mode": "continuous",
+      "enabled": true
+    },
+    {
+      "id": "shortcut_007",
+      "name": "Right:ROCK SIGN",
+      "hand": "Right",
+      "gesture": "ROCK SIGN",
+      "action": {
+        "type": "hotkey",
+        "keys": [
+          "alt",
+          "f4"
+        ]
+      },
+      "hold_ms": 500,
+      "cooldown_ms": 800,
+      "trigger_mode": "once",
+      "enabled": true
     }
-  }
+  ]
 }

@@ -54,3 +54,323 @@
 [2026-12-01 19:44:27] [UNMAPPED] Left:THUMBS UP
 [2026-12-01 19:44:29] [DRY RUN] Left:PEACE SIGN -> Copy (ctrl+c)
 [2026-12-01 19:44:32] [UNMAPPED] Left:POINTING UP
+[2026-12-01 21:26:11] [CAMERA] Connected to camera index 0.
+[2026-12-01 21:27:34] [PAUSED] Ignored Left:FOUR FINGERS
+[2026-12-01 21:27:34] [PAUSED] Ignored Right:FOUR FINGERS
+[2026-12-01 21:27:35] [PAUSED] Ignored Left:OK SIGN
+[2026-12-01 21:27:35] [PAUSED] Ignored Right:OK SIGN
+[2026-12-01 21:27:36] [PAUSED] Ignored Right:THUMBS UP
+[2026-12-01 21:27:36] [PAUSED] Ignored Left:THUMBS UP
+[2026-12-01 21:27:37] [PAUSED] Ignored Right:PEACE SIGN
+[2026-12-01 21:27:37] [PAUSED] Ignored Left:PEACE SIGN
+[2026-12-01 21:27:39] [PAUSED] Ignored Left:SHAKA
+[2026-12-01 21:27:41] [PAUSED] Ignored Right:ROCK SIGN
+[2026-12-01 21:27:41] [PAUSED] Ignored Left:ROCK SIGN
+[2026-12-01 21:28:13] [CONTROL] Execution ACTIVE (DRY_RUN); fresh release required.
+[2026-12-01 21:28:16] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 21:37:30] [CAMERA] Connected to camera index 0.
+[2026-12-01 21:37:33] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 21:38:11] [CAMERA] Connected to camera index 0.
+[2026-12-01 21:39:04] [PAUSED] Ignored Left:POINTING UP
+[2026-12-01 21:39:09] [PAUSED] Ignored Left:PINCH
+[2026-12-01 21:39:30] [PAUSED] Ignored Left:POINTING UP
+[2026-12-01 21:39:31] [PAUSED] Ignored Left:PEACE SIGN
+[2026-12-01 21:39:33] [PAUSED] Ignored Left:FOUR FINGERS
+[2026-12-01 21:39:40] [PAUSED] Ignored Left:POINTING UP
+[2026-12-01 21:39:41] [PAUSED] Ignored Left:PEACE SIGN
+[2026-12-01 21:39:43] [PAUSED] Ignored Left:FOUR FINGERS
+[2026-12-01 21:39:47] [PAUSED] Ignored Left:THUMBS UP
+[2026-12-01 21:39:56] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 21:39:57] [CONTROL] Mode changed to LIVE; fresh release required.
+[2026-12-01 21:39:59] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 21:40:19] [CONTROL] Mode changed to LIVE; fresh release required.
+[2026-12-01 21:40:22] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 21:42:24] [CONTROL] Mode changed to LIVE; fresh release required.
+[2026-12-01 21:42:28] [LIVE QUEUED] Left:FOUR FINGERS -> Left:FOUR FINGERS (ctrl+a)
+[2026-12-01 21:42:28] [KEYBOARD EXEC] Executed hotkey: ctrl+a
+[2026-12-01 21:42:30] [LIVE QUEUED] Left:POINTING UP -> Copy (ctrl+c)
+[2026-12-01 21:42:30] [KEYBOARD EXEC] Executed hotkey: ctrl+c
+[2026-12-01 21:42:34] [UNMAPPED] Left:PINCH
+[2026-12-01 21:42:38] [LIVE QUEUED] Left:PEACE SIGN -> Paste (ctrl+v)
+[2026-12-01 21:42:38] [KEYBOARD EXEC] Executed hotkey: ctrl+v
+[2026-12-01 21:42:40] [LIVE QUEUED] Left:THUMBS UP -> Save (ctrl+s)
+[2026-12-01 21:42:40] [KEYBOARD EXEC] Executed hotkey: ctrl+s
+[2026-12-01 21:43:10] [LIVE QUEUED] Left:THUMBS UP -> Save (ctrl+s)
+[2026-12-01 21:43:10] [KEYBOARD EXEC] Executed hotkey: ctrl+s
+[2026-12-01 21:43:46] [LIVE QUEUED] Right:THUMBS UP -> Right:THUMBS UP (enter)
+[2026-12-01 21:43:46] [KEYBOARD EXEC] Executed hotkey: enter
+[2026-12-01 21:43:49] [LIVE QUEUED] Right:THUMBS UP -> Right:THUMBS UP (enter)
+[2026-12-01 21:43:49] [KEYBOARD EXEC] Executed hotkey: enter
+[2026-12-01 21:43:51] [LIVE QUEUED] Right:THUMBS UP -> Right:THUMBS UP (enter)
+[2026-12-01 21:43:51] [KEYBOARD EXEC] Executed hotkey: enter
+[2026-12-01 21:45:23] [UNMAPPED] Left:OPEN PALM
+[2026-12-01 21:45:39] [UNMAPPED] Left:ROCK SIGN
+[2026-12-01 21:46:57] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 21:48:27] [CONTROL] Mode changed to LIVE; fresh release required.
+[2026-12-01 21:48:41] [LIVE QUEUED] Left:FOUR FINGERS -> select all (ctrl+a)
+[2026-12-01 21:48:41] [KEYBOARD EXEC] Executed hotkey: ctrl+a
+[2026-12-01 21:48:47] [LIVE QUEUED] Left:POINTING UP -> Copy (ctrl+c)
+[2026-12-01 21:48:47] [KEYBOARD EXEC] Executed hotkey: ctrl+c
+[2026-12-01 21:48:50] [LIVE QUEUED] Right:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:48:50] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:48:53] [LIVE QUEUED] Right:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:48:53] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:49:09] [LIVE QUEUED] Left:PEACE SIGN -> Paste (ctrl+v)
+[2026-12-01 21:49:09] [KEYBOARD EXEC] Executed hotkey: ctrl+v
+[2026-12-01 21:49:13] [LIVE QUEUED] Left:THUMBS UP -> Save (ctrl+s)
+[2026-12-01 21:49:13] [KEYBOARD EXEC] Executed hotkey: ctrl+s
+[2026-12-01 21:49:22] [LIVE QUEUED] Right:THUMBS UP -> enter (enter)
+[2026-12-01 21:49:22] [KEYBOARD EXEC] Executed hotkey: enter
+[2026-12-01 21:49:51] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 21:52:08] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 21:54:28] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 21:54:30] [CONTROL] Mode changed to LIVE; fresh release required.
+[2026-12-01 21:54:38] [LIVE QUEUED] Left:FOUR FINGERS -> select all (ctrl+a)
+[2026-12-01 21:54:39] [KEYBOARD EXEC] Executed hotkey: ctrl+a
+[2026-12-01 21:54:43] [LIVE QUEUED] Left:POINTING UP -> Copy (ctrl+c)
+[2026-12-01 21:54:43] [KEYBOARD EXEC] Executed hotkey: ctrl+c
+[2026-12-01 21:54:52] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:54:52] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:54:54] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:54:54] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:54:55] [LIVE QUEUED] Right:POINTING UP -> Right:POINTING UP (tab)
+[2026-12-01 21:54:55] [KEYBOARD EXEC] Executed hotkey: tab
+[2026-12-01 21:54:59] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:54:59] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:55:02] [LIVE QUEUED] Right:POINTING UP -> Right:POINTING UP (tab)
+[2026-12-01 21:55:02] [KEYBOARD EXEC] Executed hotkey: tab
+[2026-12-01 21:55:03] [UNMAPPED] Right:PINCH
+[2026-12-01 21:55:04] [LIVE QUEUED] Right:POINTING UP -> Right:POINTING UP (tab)
+[2026-12-01 21:55:04] [KEYBOARD EXEC] Executed hotkey: tab
+[2026-12-01 21:55:10] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:55:10] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:55:11] [LIVE QUEUED] Right:POINTING UP -> Right:POINTING UP (tab)
+[2026-12-01 21:55:11] [KEYBOARD EXEC] Executed hotkey: tab
+[2026-12-01 21:55:26] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:55:26] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:55:27] [LIVE QUEUED] Right:POINTING UP -> Right:POINTING UP (tab)
+[2026-12-01 21:55:27] [KEYBOARD EXEC] Executed hotkey: tab
+[2026-12-01 21:55:34] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 21:56:00] [CAMERA] Connected to camera index 0.
+[2026-12-01 21:56:02] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 21:56:03] [CONTROL] Mode changed to LIVE; fresh release required.
+[2026-12-01 21:56:31] [CONTROL] Mode changed to LIVE; fresh release required.
+[2026-12-01 21:56:32] [CONTROL] Mode changed to LIVE; fresh release required.
+[2026-12-01 21:56:41] [LIVE QUEUED] Left:FOUR FINGERS -> select all (ctrl+a)
+[2026-12-01 21:56:41] [KEYBOARD EXEC] Executed hotkey: ctrl+a
+[2026-12-01 21:56:42] [LIVE QUEUED] Left:POINTING UP -> Copy (ctrl+c)
+[2026-12-01 21:56:42] [KEYBOARD EXEC] Executed hotkey: ctrl+c
+[2026-12-01 21:56:45] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:45] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:46] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:46] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:46] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:46] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:46] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:46] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:47] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:47] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:47] [LIVE QUEUED] Right:POINTING UP -> Right:POINTING UP (tab)
+[2026-12-01 21:56:47] [KEYBOARD EXEC] Executed hotkey: tab
+[2026-12-01 21:56:47] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:47] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:47] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:47] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:47] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:48] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:48] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:48] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:48] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:48] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:48] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:48] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:49] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:49] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:49] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:49] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:49] [LIVE QUEUED] Right:POINTING UP -> Right:POINTING UP (tab)
+[2026-12-01 21:56:49] [KEYBOARD EXEC] Executed hotkey: tab
+[2026-12-01 21:56:49] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:49] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:50] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:50] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:50] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:50] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:56:50] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:56:50] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:05] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:05] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:05] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:05] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:06] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:06] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:06] [LIVE QUEUED] Right:POINTING UP -> Right:POINTING UP (tab)
+[2026-12-01 21:57:06] [KEYBOARD EXEC] Executed hotkey: tab
+[2026-12-01 21:57:06] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:06] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:06] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:06] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:06] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:06] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:07] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:07] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:12] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:12] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:12] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:12] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:13] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:13] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:13] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:13] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:13] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:13] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:14] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:14] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:14] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:14] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:14] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:14] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:15] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:15] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:15] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:15] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:15] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:15] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:15] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:15] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:16] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:16] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:16] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:16] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:16] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:16] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:17] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:17] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:17] [LIVE QUEUED] Right:POINTING UP -> Right:POINTING UP (tab)
+[2026-12-01 21:57:17] [KEYBOARD EXEC] Executed hotkey: tab
+[2026-12-01 21:57:17] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:17] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:17] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:17] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:18] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:18] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:18] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:18] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:18] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:18] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:18] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:18] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:19] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:19] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:19] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:19] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:19] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:19] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:28] [LIVE QUEUED] Right:POINTING UP -> Right:POINTING UP (tab)
+[2026-12-01 21:57:28] [KEYBOARD EXEC] Executed hotkey: tab
+[2026-12-01 21:57:31] [LIVE QUEUED] Right:POINTING UP -> Right:POINTING UP (tab)
+[2026-12-01 21:57:31] [KEYBOARD EXEC] Executed hotkey: tab
+[2026-12-01 21:57:34] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:34] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:35] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:35] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:35] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:35] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:35] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:35] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:35] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:35] [LIVE QUEUED] Right:POINTING UP -> Right:POINTING UP (tab)
+[2026-12-01 21:57:35] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:36] [KEYBOARD EXEC] Executed hotkey: tab
+[2026-12-01 21:57:36] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:36] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:36] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:36] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:36] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:36] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:37] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:37] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:37] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:37] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:37] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:37] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:38] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:38] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:38] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:38] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:38] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:38] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:38] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:38] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:39] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:39] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:39] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:39] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:39] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:39] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:40] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:40] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:40] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:40] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:57:40] [LIVE QUEUED] Left:OK SIGN -> switch (alt)
+[2026-12-01 21:57:40] [KEYBOARD EXEC] Executed hotkey: alt
+[2026-12-01 21:59:20] [CONTROL] Mode changed to LIVE; fresh release required.
+[2026-12-01 21:59:34] [LIVE QUEUED] Left:FOUR FINGERS -> select all (ctrl+a)
+[2026-12-01 21:59:34] [KEYBOARD EXEC] Executed hotkey: ctrl+a
+[2026-12-01 21:59:36] [LIVE QUEUED] Left:POINTING UP -> Copy (ctrl+c)
+[2026-12-01 21:59:36] [KEYBOARD EXEC] Executed hotkey: ctrl+c
+[2026-12-01 21:59:39] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:39] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:39] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:39] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:40] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:40] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:40] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:40] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:40] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:40] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:43] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:43] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:44] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:44] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:44] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:44] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:44] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:44] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:44] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:45] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:45] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:45] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:45] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:45] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:45] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:45] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:46] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:46] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:46] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:46] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:46] [LIVE QUEUED] Left:OK SIGN -> switch (alt+tab)
+[2026-12-01 21:59:46] [KEYBOARD EXEC] Executed hotkey: alt+tab
+[2026-12-01 21:59:59] [LIVE QUEUED] Left:PEACE SIGN -> Paste (ctrl+v)
+[2026-12-01 21:59:59] [KEYBOARD EXEC] Executed hotkey: ctrl+v
+[2026-12-01 22:00:23] [LIVE QUEUED] Right:THUMBS UP -> enter (enter)
+[2026-12-01 22:00:23] [KEYBOARD EXEC] Executed hotkey: enter
+[2026-12-01 22:00:25] [LIVE QUEUED] Left:THUMBS UP -> Save (ctrl+s)
+[2026-12-01 22:00:25] [KEYBOARD EXEC] Executed hotkey: ctrl+s
+[2026-12-01 22:00:28] [LIVE QUEUED] Right:THUMBS UP -> enter (enter)
+[2026-12-01 22:00:28] [KEYBOARD EXEC] Executed hotkey: enter
+[2026-12-01 22:00:35] [LIVE QUEUED] Right:THUMBS UP -> enter (enter)
+[2026-12-01 22:00:35] [KEYBOARD EXEC] Executed hotkey: enter
+[2026-12-01 22:00:52] [UNMAPPED] Right:ROCK SIGN
+[2026-12-01 22:01:01] [UNMAPPED] Right:ROCK SIGN
+[2026-12-01 22:01:54] [LIVE QUEUED] Right:ROCK SIGN -> Right:ROCK SIGN (alt+f4)
+[2026-12-01 22:01:54] [KEYBOARD EXEC] Executed hotkey: alt+f4
+[2026-12-01 22:01:59] [LIVE QUEUED] Right:THUMBS UP -> enter (enter)
+[2026-12-01 22:01:59] [KEYBOARD EXEC] Executed hotkey: enter
+[2026-12-01 22:02:06] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 22:03:06] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 22:13:55] [CAMERA] Connected to camera index 0.
+[2026-12-01 22:14:05] [SYSTEM] Dual-hand ROCK confirmed -> ACTIVE mode.
+[2026-12-01 22:14:29] [SYSTEM] Dual-hand OK confirmed -> STANDBY mode (cancelled 0 pending).
+[2026-12-01 22:18:57] [SYSTEM] Dual-hand ROCK confirmed -> ACTIVE mode.
+[2026-12-01 22:19:27] [SYSTEM] Dual-hand OK confirmed -> STANDBY mode (cancelled 0 pending).

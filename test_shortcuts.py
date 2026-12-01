@@ -28,6 +28,22 @@ class TestAirCommandMilestone4(unittest.TestCase):
     def setUp(self):
         self.output_buffer = io.StringIO()
         self.executed_keys: list[list[str]] = []
+        self._tmp_dir = tempfile.TemporaryDirectory()
+        self.fixture_config_path = Path(self._tmp_dir.name) / "shortcuts.json"
+        self.fixture_config_path.write_text(
+            json.dumps({
+                "version": "1.0",
+                "mappings": {
+                    "Left:PEACE SIGN": {"name": "Copy", "action_type": "hotkey", "hotkey": "ctrl+c"},
+                    "Right:PEACE SIGN": {"name": "Paste", "action_type": "hotkey", "hotkey": "ctrl+v"},
+                    "Right:THUMBS UP": {"name": "Save", "action_type": "hotkey", "hotkey": "ctrl+s"},
+                },
+            }),
+            encoding="utf-8",
+        )
+
+    def tearDown(self):
+        self._tmp_dir.cleanup()
 
     def _mock_executor(self, keys: list[str]) -> None:
         """Mock keyboard executor capturing sent key combinations."""
@@ -43,7 +59,7 @@ class TestAirCommandMilestone4(unittest.TestCase):
     def _create_manager(self, config_path=None, keyboard_engine=None):
         engine = keyboard_engine or self._create_engine()
         return ShortcutManager(
-            config_path=config_path or DEFAULT_CONFIG_PATH,
+            config_path=config_path or self.fixture_config_path,
             printer=lambda msg: self.output_buffer.write(msg + "\n"),
             keyboard_engine=engine,
         )
@@ -53,10 +69,12 @@ class TestAirCommandMilestone4(unittest.TestCase):
     # -------------------------------------------------------------------------
 
     def test_default_config_loading(self):
-        """Verify the repository's default shortcuts.json loads correctly."""
+        """Verify the repository's default shortcuts.json and fixture config load cleanly."""
         self.assertTrue(DEFAULT_CONFIG_PATH.exists(), "Default shortcuts.json must exist")
-        manager = self._create_manager()
+        user_manager = self._create_manager(config_path=DEFAULT_CONFIG_PATH)
+        self.assertIsInstance(user_manager.mappings, dict)
 
+        manager = self._create_manager()
         self.assertIn("Left:PEACE SIGN", manager.mappings)
         self.assertIn("Right:PEACE SIGN", manager.mappings)
         self.assertIn("Right:THUMBS UP", manager.mappings)

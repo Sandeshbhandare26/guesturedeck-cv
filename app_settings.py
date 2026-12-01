@@ -34,6 +34,10 @@ class AppSettings:
     start_minimized: bool = False
     pause_hotkey: str = "ctrl+shift+p"
     enable_local_logging: bool = True
+    activation_hold_ms: int = 1000
+    standby_hold_ms: int = 1000
+    default_app_state: str = "STANDBY"
+    require_control_release: bool = True
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "AppSettings":
@@ -52,6 +56,10 @@ class AppSettings:
             start_minimized=bool(data.get("start_minimized", defaults.start_minimized)),
             pause_hotkey=str(data.get("pause_hotkey", defaults.pause_hotkey)),
             enable_local_logging=bool(data.get("enable_local_logging", defaults.enable_local_logging)),
+            activation_hold_ms=max(200, int(data.get("activation_hold_ms", defaults.activation_hold_ms))),
+            standby_hold_ms=max(200, int(data.get("standby_hold_ms", defaults.standby_hold_ms))),
+            default_app_state="STANDBY",
+            require_control_release=bool(data.get("require_control_release", defaults.require_control_release)),
         )
 
     def to_dict(self) -> Dict[str, Any]:

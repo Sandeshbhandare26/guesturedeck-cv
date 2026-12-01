@@ -1,5 +1,13 @@
 # CHANGELOG.md — AirCommand
 
+## 2026-12-01 (Dual-Hand Activation & Standby System)
+- Added `DualHandControlManager` in `guesture_test.py` (`STANDBY` default, both-hands `ROCK SIGN` >= 1.0s to activate `ACTIVE`, both-hands `OK SIGN` >= 1.0s to enter `STANDBY`, monotonic hold timers, release-after-transition enforcement).
+- Added `activation_hold_ms` (1000), `standby_hold_ms` (1000), `default_app_state` (`STANDBY`), and `require_control_release` (`True`) to `AppSettings` in `app_settings.py`.
+- Added `cancel_pending()` to `KeyboardEngine` in `keyboard_engine.py` to drain queued actions when entering `STANDBY`.
+- Integrated priority-ordered `process_frame_gestures()` in `AirCommandService` (`aircommand_service.py`).
+- Updated `DesktopOverlay` in `aircommand_app.py` with grey `STANDBY` / green `ACTIVE` indicators, instructions, and live `Activating... 0–100%` / `Entering standby... 0–100%` progress.
+- Added comprehensive 16-scenario lifecycle test `test_dual_hand_activation_and_standby_lifecycle` in `test_aircommand_full.py` and isolated `test_shortcuts.py` from user-customized `shortcuts.json` (27/27 tests passing).
+
 ## 2026-12-01 (Handedness Label Fix for Mirrored Preview)
 - Added `normalize_handedness` in `guesture_test.py` and applied it in both `guesture_test.py` and `aircommand_service.py` so physical Left/Right hands match their labels while keeping the mirrored camera preview (`cv2.flip(frame, 1)`).
 - Added `test_mirrored_handedness_normalization` to `test_aircommand_full.py` (26/26 tests passing).

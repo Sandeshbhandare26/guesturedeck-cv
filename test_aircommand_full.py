@@ -302,9 +302,10 @@ class TestAirCommandComprehensive(unittest.TestCase):
             logger = LocalExecutionLogger(log_path=Path(tmpdir) / "air.log", enabled=True)
             svc = AirCommandService(settings_manager=sm2, shortcut_manager=mgr, logger=logger)
 
-            # Safe startup state
+            # Safe startup state: STANDBY, DRY_RUN, not paused
             snap = svc.get_snapshot()
-            self.assertTrue(snap["is_paused"])
+            self.assertEqual(snap["app_state"], "STANDBY")
+            self.assertFalse(snap["is_paused"])
             self.assertEqual(snap["mode"], "DRY_RUN")
             self.assertEqual(snap["camera_status"], "STOPPED")
 
@@ -348,6 +349,121 @@ class TestAirCommandComprehensive(unittest.TestCase):
                 snap = svc.get_snapshot()
                 svc.stop()
                 self.assertEqual(snap["camera_status"], "DISCONNECTED")
+
+    # -------------------------------------------------------------------------
+    # Dual-Hand Activation & Standby System (All 16 Scenarios)
+    # -------------------------------------------------------------------------
+    def _build_live_service(self, tmpdir: str) -> AirCommandService:
+        sm = SettingsManager(Path(tmpdir) / "settings.json")
+        cfg = Path(tmpdir) / "shortcuts.json"
+        mgr = ShortcutManager(config_path=cfg, keyboard_engine=self.engine, printer=self.logs.append)
+        mgr.create_mapping("Copy", "Left", "PEACE SIGN", {"type": "hotkey", "keys": ["ctrl", "c"]}, hold_ms=150, cooldown_ms=100)
+        mgr.create_mapping("Left Rock Shortcut", "Left", "ROCK SIGN", {"type": "key", "key": "a"}, hold_ms=150, cooldown_ms=100)
+        logger = LocalExecutionLogger(log_path=Path(tmpdir) / "air.log", enabled=False)
+        svc = AirCommandService(settings_manager=sm, shortcut_manager=mgr, logger=logger)
+        svc.set_mode("LIVE")
+        return svc
+
+    def test_dual_hand_activation_and_standby_lifecycle(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            svc = self._build_live_service(tmpdir)
+
+            # 1. Application startup -> STANDBY
+            self.assertEqual(svc.get_snapshot()["app_state"], "STANDBY")
+
+            # 2. Normal gestures during standby -> No action executed
+            for i in range(6):
+                svc.process_frame_gestures({"Left": "PEACE SIGN"}, 1.0 + i * 0.1)
+            self.assertEqual(len(self.backend.calls), 0)
+
+            # 3. Single-hand ROCK -> No activation
+            for i in range(15):
+                svc.process_frame_gestures({"Left": "ROCK SIGN"}, 2.0 + i * 0.1)
+            self.assertEqual(svc.get_snapshot()["app_state"], "STANDBY")
+            self.assertEqual(len(self.backend.calls), 0)
+
+            # 4. Both hands ROCK for < 1 second (0.7s) -> No activation
+            svc.process_frame_gestures({"Left": "ROCK SIGN", "Right": "ROCK SIGN"}, 4.0)
+            svc.process_frame_gestures({"Left": "ROCK SIGN", "Right": "ROCK SIGN"}, 4.7)
+            snap = svc.get_snapshot()
+            self.assertEqual(snap["app_state"], "STANDBY")
+            self.assertEqual(snap["control_status"], "ACTIVATING")
+            self.assertAlmostEqual(snap["control_progress"], 0.7, places=2)
+
+            # 13. One hand disappears during confirmation -> timer resets
+            svc.process_frame_gestures({"Left": "ROCK SIGN"}, 4.8)
+            snap = svc.get_snapshot()
+            self.assertEqual(snap["control_status"], "IDLE")
+            self.assertEqual(snap["control_progress"], 0.0)
+
+            # 5. Both hands ROCK for 1 second -> ACTIVE
+            svc.process_frame_gestures({"Left": "ROCK SIGN", "Right": "ROCK SIGN"}, 5.0)
+            svc.process_frame_gestures({"Left": "ROCK SIGN", "Right": "ROCK SIGN"}, 6.05)
+            snap = svc.get_snapshot()
+            self.assertEqual(snap["app_state"], "ACTIVE")
+
+            # 6. Continue holding both ROCK gestures -> no shortcut execution or repeated transition
+            for i in range(10):
+                svc.process_frame_gestures({"Left": "ROCK SIGN", "Right": "ROCK SIGN"}, 6.1 + i * 0.1)
+            self.assertEqual(svc.get_snapshot()["app_state"], "ACTIVE")
+            self.assertEqual(len(self.backend.calls), 0)
+
+            # 7. Release activation gestures -> normal gesture commands enabled
+            svc.process_frame_gestures({"Left": "OPEN PALM", "Right": "OPEN PALM"}, 7.5)
+            self.assertEqual(svc.get_snapshot()["control_status"], "IDLE")
+
+            # 8. Configured gesture in ACTIVE mode -> assigned action executes
+            for i in range(6):
+                svc.process_frame_gestures({"Left": "PEACE SIGN"}, 8.0 + i * 0.05)
+            # Wait briefly for async worker
+            deadline = time.monotonic() + 2.0
+            while not self.backend.calls and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertEqual(self.backend.calls, [("hotkey", ["ctrl", "c"])])
+
+            # 9. Single-hand OK -> No standby transition
+            for i in range(15):
+                svc.process_frame_gestures({"Right": "OK SIGN"}, 9.0 + i * 0.1)
+            self.assertEqual(svc.get_snapshot()["app_state"], "ACTIVE")
+
+            # 10. Both hands OK for < 1 second -> No standby transition
+            svc.process_frame_gestures({"Left": "OK SIGN", "Right": "OK SIGN"}, 11.0)
+            svc.process_frame_gestures({"Left": "OK SIGN", "Right": "OK SIGN"}, 11.6)
+            snap = svc.get_snapshot()
+            self.assertEqual(snap["app_state"], "ACTIVE")
+            self.assertEqual(snap["control_status"], "ENTERING_STANDBY")
+            self.assertAlmostEqual(snap["control_progress"], 0.6, places=2)
+
+            # 14. Queue a pending shortcut, then complete standby transition -> cancelled
+            self.engine._queue.put(({"type": "key", "key": "z"}, None))
+            svc.process_frame_gestures({"Left": "OK SIGN", "Right": "OK SIGN"}, 12.05)
+            # 11. Both hands OK for 1 second -> STANDBY
+            self.assertEqual(svc.get_snapshot()["app_state"], "STANDBY")
+            self.assertTrue(self.engine._queue.empty(), "Pending shortcut must be cancelled on STANDBY")
+
+            # 12. Normal gestures after deactivation -> No action executed
+            self.backend.calls.clear()
+            svc.process_frame_gestures({"Left": "OPEN PALM", "Right": "OPEN PALM"}, 12.5)
+            for i in range(8):
+                svc.process_frame_gestures({"Left": "PEACE SIGN"}, 13.0 + i * 0.05)
+            time.sleep(0.05)
+            self.assertEqual(len(self.backend.calls), 0)
+
+            # 15. Repeated activation and deactivation
+            svc.process_frame_gestures({"Left": "ROCK SIGN", "Right": "ROCK SIGN"}, 14.0)
+            svc.process_frame_gestures({"Left": "ROCK SIGN", "Right": "ROCK SIGN"}, 15.05)
+            self.assertEqual(svc.get_snapshot()["app_state"], "ACTIVE")
+            svc.process_frame_gestures({"Left": "OPEN PALM", "Right": "OPEN PALM"}, 15.2)
+            svc.process_frame_gestures({"Left": "OK SIGN", "Right": "OK SIGN"}, 16.0)
+            svc.process_frame_gestures({"Left": "OK SIGN", "Right": "OK SIGN"}, 17.05)
+            self.assertEqual(svc.get_snapshot()["app_state"], "STANDBY")
+
+            svc.stop()
+
+            # 16. Application restart -> STANDBY
+            svc2 = self._build_live_service(tmpdir)
+            self.assertEqual(svc2.get_snapshot()["app_state"], "STANDBY")
+            svc2.stop()
 
 
 if __name__ == "__main__":

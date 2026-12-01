@@ -129,6 +129,23 @@ class DesktopOverlay(tk.Toplevel):
         self.cam_lbl = tk.Label(self.body, text="Camera: STOPPED", fg="#a1a1aa", bg="#18181b", font=("Segoe UI", 8), anchor="w")
         self.cam_lbl.pack(fill=tk.X)
 
+        self.state_desc_lbl = tk.Label(
+            self.body, text="Gesture shortcuts disabled", fg="#a1a1aa", bg="#18181b", font=("Segoe UI", 8, "bold"), anchor="w"
+        )
+        self.state_desc_lbl.pack(fill=tk.X, pady=(2, 0))
+
+        self.ctrl_instr_lbl = tk.Label(
+            self.body, text="Show \U0001f918 with both hands to activate.", fg="#d4d4d8", bg="#18181b", font=("Segoe UI", 8), anchor="w"
+        )
+        self.ctrl_instr_lbl.pack(fill=tk.X, pady=(0, 2))
+
+        self.ctrl_prog_lbl = tk.Label(
+            self.body, text="", fg="#38bdf8", bg="#18181b", font=("Segoe UI", 8, "bold"), anchor="w"
+        )
+        self.ctrl_prog_lbl.pack(fill=tk.X)
+        self.ctrl_prog = ttk.Progressbar(self.body, maximum=100, length=240)
+        self.ctrl_prog.pack(fill=tk.X, pady=(0, 4))
+
         self.left_lbl = tk.Label(self.body, text="Left: —", fg="#4ade80", bg="#18181b", font=("Segoe UI", 9), anchor="w")
         self.left_lbl.pack(fill=tk.X, pady=(2, 0))
         self.left_prog = ttk.Progressbar(self.body, maximum=100, length=240)
@@ -159,20 +176,45 @@ class DesktopOverlay(tk.Toplevel):
             self.compact_btn.config(text="-")
 
     def refresh(self, snap: Dict[str, Any]) -> None:
+        app_state = snap.get("app_state", "STANDBY")
+        ctrl_status = snap.get("control_status", "IDLE")
+        ctrl_progress = snap.get("control_progress", 0.0)
+
         if snap["is_paused"]:
             self.status_badge.config(text="PAUSED", bg="#f59e0b", fg="#18181b")
             self.pause_btn.config(text="Resume")
-        elif snap["mode"] == "LIVE":
-            self.status_badge.config(text="LIVE", bg="#22c55e", fg="#052e16")
+        elif app_state == "STANDBY":
+            self.status_badge.config(text="STANDBY", bg="#71717a", fg="#ffffff")
             self.pause_btn.config(text="Pause")
         else:
-            self.status_badge.config(text="DRY-RUN", bg="#06b6d4", fg="#083344")
+            self.status_badge.config(text="ACTIVE", bg="#22c55e", fg="#052e16")
             self.pause_btn.config(text="Pause")
 
         if self.compact:
             return
 
         self.cam_lbl.config(text=f"Camera: {snap['camera_status']} | Mode: {snap['mode']}")
+
+        if app_state == "STANDBY":
+            self.state_desc_lbl.config(text="Gesture shortcuts disabled", fg="#a1a1aa")
+            self.ctrl_instr_lbl.config(text="Show \U0001f918 with both hands to activate.")
+        else:
+            self.state_desc_lbl.config(text="Gesture shortcuts enabled", fg="#4ade80")
+            self.ctrl_instr_lbl.config(text="Show \U0001f44c with both hands to enter standby.")
+
+        pct = int(ctrl_progress * 100)
+        if ctrl_status == "ACTIVATING":
+            self.ctrl_prog_lbl.config(text=f"Activating... {pct}%", fg="#22c55e")
+            self.ctrl_prog["value"] = pct
+        elif ctrl_status == "ENTERING_STANDBY":
+            self.ctrl_prog_lbl.config(text=f"Entering standby... {pct}%", fg="#f59e0b")
+            self.ctrl_prog["value"] = pct
+        elif ctrl_status == "AWAITING_RELEASE":
+            self.ctrl_prog_lbl.config(text="Release both hands...", fg="#38bdf8")
+            self.ctrl_prog["value"] = 100
+        else:
+            self.ctrl_prog_lbl.config(text="")
+            self.ctrl_prog["value"] = 0
         lh = snap["hand_states"]["Left"]
         rh = snap["hand_states"]["Right"]
 
@@ -494,7 +536,8 @@ class AirCommandApp(tk.Tk):
         snap = self.service.get_snapshot()
         self.overlay.refresh(snap)
 
-        state_str = "PAUSED" if snap["is_paused"] else f"ACTIVE ({snap['mode']})"
+        app_state = snap.get("app_state", "STANDBY")
+        state_str = "PAUSED" if snap["is_paused"] else f"{app_state} ({snap['mode']})"
         self.mode_lbl.config(text=f"Status: {state_str}")
         self.dash_cam_lbl.config(text=f"Camera: {snap['camera_status']}")
         self.dash_rec_lbl.config(text=f"Recognition: {state_str} | Test Mode: {snap['testing_mode']}")
