@@ -1,0 +1,15 @@
+{
+  "camera_index": 0,
+  "global_hold_ms": 500,
+  "global_cooldown_ms": 800,
+  "release_ms": 500,
+  "overlay_x": 40,
+  "overlay_y": 40,
+  "overlay_opacity": 0.92,
+  "overlay_compact": false,
+  "overlay_click_through": false,
+  "show_camera_preview": true,
+  "start_minimized": false,
+  "pause_hotkey": "ctrl+shift+p",
+  "enable_local_logging": true
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "mappings": {
+    "Left:PEACE SIGN": {
+      "name": "Copy",
+      "action_type": "hotkey",
+      "hotkey": "ctrl+c"
+    },
+    "Right:PEACE SIGN": {
+      "name": "Paste",
+      "action_type": "hotkey",
+      "hotkey": "ctrl+v"
+    },
+    "Right:THUMBS UP": {
+      "name": "Save",
+      "action_type": "hotkey",
+      "hotkey": "ctrl+s"
+    }
+  }
+}

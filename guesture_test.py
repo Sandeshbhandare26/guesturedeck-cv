@@ -3,30 +3,61 @@ import cv2
 import mediapipe as mp
 import numpy as np
 import time
+from pathlib import Path
 
 from collections import deque, Counter
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
+
+from shortcut_manager import ShortcutManager
 
 
 # ==========================================
 # CONFIGURATION
 # ==========================================
 
-MODEL_PATH = "models/hand_landmarker.task"
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = str(BASE_DIR / "models" / "hand_landmarker.task")
+CONFIG_PATH = BASE_DIR / "shortcuts.json"
 CAMERA_INDEX = 0
 MAX_HANDS = 2
 
 PINCH_THRESHOLD = 0.30
 
+SUPPORTED_GESTURES = (
+    "OK SIGN",
+    "PINCH",
+    "OPEN PALM",
+    "CLOSED FIST",
+    "THUMBS UP",
+    "THUMBS DOWN",
+    "PEACE SIGN",
+    "POINTING UP",
+    "THREE FINGERS",
+    "FOUR FINGERS",
+    "ROCK SIGN",
+    "SHAKA",
+)
+
 HISTORY_SIZE = 5
 STABILITY_DURATION = 0.5
 COOLDOWN_DURATION = 0.8
+RELEASE_DURATION = 0.5  # Configurable sustained neutral/absence interval for rearming (initial tuning value)
 
 HAND_COLORS = {
     "Left": (0, 255, 0),
     "Right": (255, 0, 255)
 }
+
+MIRRORED_HAND_MAP = {
+    "Left": "Right",
+    "Right": "Left",
+}
+
+
+def normalize_handedness(raw_name: str) -> str:
+    """Correct MediaPipe handedness labels for horizontally mirrored (selfie) webcam frames."""
+    return MIRRORED_HAND_MAP.get(raw_name, raw_name)
 
 CONNECTIONS = [
     (0, 1), (1, 2), (2, 3), (3, 4),
@@ -177,105 +208,209 @@ def recognize_gesture(lm):
 
 
 # ==========================================
-# GESTURE STABILIZATION ENGINE
+# GESTURE STABILIZATION & REARM ENGINE
 # ==========================================
 
 class GestureStabilizer:
 
-    def __init__(self):
+    def __init__(
+        self,
+        history_size=HISTORY_SIZE,
+        stability_duration=STABILITY_DURATION,
+        cooldown_duration=COOLDOWN_DURATION,
+        release_duration=RELEASE_DURATION,
+        repeat_interval=0.25,
+    ):
+        self.history_size = history_size
+        self.stability_duration = stability_duration
+        self.cooldown_duration = cooldown_duration
+        self.release_duration = release_duration
+        self.repeat_interval = repeat_interval
 
-        self.history = deque(maxlen=HISTORY_SIZE)
+        self.history = deque(maxlen=self.history_size)
 
         self.candidate = None
-        self.candidate_start = 0
+        self.candidate_start = 0.0
 
-        self.confirmed_gesture = None
+        self.latched_gesture = None
+        self.release_start = None
 
-        self.last_event_time = 0
+        self.last_event_time = 0.0
+        self.last_repeat_time = 0.0
+        self.must_release = False
+        self.just_rearmed = False
+        self.progress = 0.0
+        self.state = "IDLE"
 
-    def update(self, raw_gesture, current_time):
+    def update(
+        self,
+        raw_gesture,
+        current_time,
+        hold_duration=None,
+        cooldown_duration=None,
+        trigger_mode="once",
+    ):
+        eff_hold = self.stability_duration if hold_duration is None else max(0.05, float(hold_duration))
+        eff_cooldown = self.cooldown_duration if cooldown_duration is None else max(0.0, float(cooldown_duration))
 
         self.history.append(raw_gesture)
 
-        # Find the most frequently detected gesture
+        # Majority filter across recent frame history
         counts = Counter(self.history)
-
         filtered_gesture, count = counts.most_common(1)[0]
 
-        # Require a majority of recent frames
-        if count < (HISTORY_SIZE // 2 + 1):
-
+        if count < (self.history_size // 2 + 1):
+            self.progress = 0.0
+            if self.must_release:
+                self.state = "AWAITING_RELEASE"
+                return (raw_gesture, "AWAITING_RELEASE", None)
+            self.state = "DETECTED" if raw_gesture != "UNKNOWN" else "IDLE"
             return (
-                self.confirmed_gesture or "NONE",
+                self.latched_gesture or "NONE",
                 "WAITING",
-                None
+                None,
             )
 
-        # Ignore UNKNOWN gestures
+        # Handle neutral / unrecognized postures
         if filtered_gesture == "UNKNOWN":
-
             self.candidate = None
+            self.progress = 0.0
+            if self.release_start is None:
+                self.release_start = current_time
 
+            # Check if sustained neutral duration reached
+            if current_time - self.release_start >= self.release_duration:
+                was_latched = self.latched_gesture is not None or self.must_release
+                self.latched_gesture = None
+                self.must_release = False
+                if was_latched:
+                    self.just_rearmed = True
+                self.state = "REARMED" if self.just_rearmed else "IDLE"
+                return ("NONE", "RELEASED", None)
+
+            self.state = "RELEASING"
             return (
-                self.confirmed_gesture or "NONE",
-                "UNRECOGNIZED",
-                None
+                self.latched_gesture or "NONE",
+                "RELEASING",
+                None,
             )
 
-        # New candidate detected
-        if filtered_gesture != self.candidate:
+        # Recognized gesture posture
+        if self.release_start is not None:
+            if current_time - self.release_start >= self.release_duration:
+                was_latched = self.latched_gesture is not None or self.must_release
+                self.latched_gesture = None
+                self.must_release = False
+                if was_latched:
+                    self.just_rearmed = True
+            self.release_start = None
 
+        # Guard: if a fresh release is required (e.g. after mode change or unpause)
+        if self.must_release:
+            self.progress = 0.0
+            self.state = "AWAITING_RELEASE"
+            return (
+                filtered_gesture,
+                "AWAITING_RELEASE",
+                None,
+            )
+
+        # If this gesture is already latched (fired and currently held)
+        if filtered_gesture == self.latched_gesture:
+            self.candidate = None
+            self.progress = 1.0
+            if trigger_mode == "continuous":
+                if current_time - self.last_repeat_time >= self.repeat_interval:
+                    self.last_repeat_time = current_time
+                    self.last_event_time = current_time
+                    self.state = "TRIGGERED"
+                    return (
+                        self.latched_gesture,
+                        "CONTINUOUS",
+                        self.latched_gesture,
+                    )
+            self.state = "COOLDOWN" if (current_time - self.last_event_time < eff_cooldown) else "LATCHED"
+            return (
+                self.latched_gesture,
+                "LATCHED",
+                None,
+            )
+
+        # New candidate gesture detected
+        if filtered_gesture != self.candidate:
             self.candidate = filtered_gesture
             self.candidate_start = current_time
 
-        # Already confirmed
-        if filtered_gesture == self.confirmed_gesture:
-
-            return (
-                self.confirmed_gesture,
-                "CONFIRMED",
-                None
-            )
-
         # Check stability duration
         stable_time = current_time - self.candidate_start
+        self.progress = min(1.0, stable_time / eff_hold) if eff_hold > 0 else 1.0
 
-        if stable_time < STABILITY_DURATION:
-
+        if stable_time < eff_hold:
+            self.state = "STABILIZING"
             return (
-                self.confirmed_gesture or "NONE",
+                self.latched_gesture or "NONE",
                 "STABILIZING",
-                None
+                None,
             )
 
-        # Check cooldown
-        if current_time - self.last_event_time < COOLDOWN_DURATION:
-
+        # Check cooldown duration
+        if current_time - self.last_event_time < eff_cooldown:
+            self.state = "COOLDOWN"
             return (
-                self.confirmed_gesture or "NONE",
+                self.latched_gesture or "NONE",
                 "COOLDOWN",
-                None
+                None,
             )
 
-        # Confirm new gesture
-        self.confirmed_gesture = filtered_gesture
+        # Confirm and latch gesture (single-shot fire)
+        self.latched_gesture = filtered_gesture
         self.last_event_time = current_time
+        self.last_repeat_time = current_time
+        self.candidate = None
+        self.just_rearmed = False
+        self.progress = 1.0
+        self.state = "TRIGGERED"
 
-        # Emit one event
         return (
-            self.confirmed_gesture,
+            self.latched_gesture,
             "CONFIRMED",
-            self.confirmed_gesture
+            self.latched_gesture,
         )
 
-    def reset(self):
+    def on_tracking_lost(self, current_time):
+        """Called when hand tracking drops out.
 
+        A brief dropout (< release_duration) preserves latched_gesture to prevent
+        flicker re-triggers. Sustained absence (>= release_duration) rearms.
+        """
         self.history.clear()
-
         self.candidate = None
-        self.candidate_start = 0
+        self.progress = 0.0
 
-        self.confirmed_gesture = None
+        if self.release_start is None:
+            self.release_start = current_time
+
+        if current_time - self.release_start >= self.release_duration:
+            self.latched_gesture = None
+            self.must_release = False
+            self.just_rearmed = True
+            self.state = "IDLE"
+
+    def reset(self, require_release=False):
+        """Reset history and candidate.
+
+        If require_release is True, a sustained neutral/absence condition
+        is enforced before any subsequent gesture can fire.
+        """
+        self.history.clear()
+        self.candidate = None
+        self.candidate_start = 0.0
+        self.release_start = None
+        self.latched_gesture = None
+        self.must_release = require_release
+        self.just_rearmed = False
+        self.progress = 0.0
+        self.state = "AWAITING_RELEASE" if require_release else "IDLE"
 
 
 # ==========================================
@@ -311,23 +446,44 @@ def draw_hand(frame, landmarks, color):
 # DRAW STATUS PANEL
 # ==========================================
 
-def draw_status_panel(frame, hand_states, last_event):
+def draw_status_panel(frame, hand_states, last_event, mode, is_paused):
 
     cv2.rectangle(
         frame,
         (10, 10),
-        (790, 255),
-        (30, 30, 30),
+        (850, 275),
+        (25, 25, 25),
         -1
     )
 
     cv2.putText(
         frame,
-        "AIRCOMMAND - GESTURE STABILIZATION",
-        (20, 40),
+        "AIRCOMMAND - GESTURE SHORTCUT CONTROLLER",
+        (20, 38),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.65,
         (255, 255, 255),
+        2
+    )
+
+    # Mode / Status banner
+    if is_paused:
+        mode_text = f"[PAUSED] Mode: {mode} (Execution Disabled)"
+        mode_color = (0, 165, 255)  # Amber
+    elif mode == "LIVE":
+        mode_text = "[ACTIVE] LIVE EXECUTION (Keystrokes Enabled)"
+        mode_color = (0, 255, 0)    # Green
+    else:
+        mode_text = "[ACTIVE] DRY-RUN MODE (Keystrokes Disabled)"
+        mode_color = (255, 255, 0)  # Cyan
+
+    cv2.putText(
+        frame,
+        mode_text,
+        (20, 68),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.55,
+        mode_color,
         2
     )
 
@@ -337,7 +493,7 @@ def draw_status_panel(frame, hand_states, last_event):
 
         color = HAND_COLORS[hand_name]
 
-        y = 90 + i * 75
+        y = 115 + i * 65
 
         if state["detected"]:
 
@@ -396,11 +552,21 @@ def draw_status_panel(frame, hand_states, last_event):
     cv2.putText(
         frame,
         f"Last Event: {last_event}",
-        (20, 235),
+        (20, 245),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.55,
         (0, 255, 0),
         2
+    )
+
+    cv2.putText(
+        frame,
+        "Keys: [E] Live Mode | [D] Dry-Run | [P / Space] Pause | [R] Reload | [Q] Quit",
+        (20, 268),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.45,
+        (180, 180, 180),
+        1
     )
 
 
@@ -413,12 +579,17 @@ def main():
     detector = None
     camera = None
 
+    shortcut_manager = ShortcutManager(CONFIG_PATH)
+
     stabilizers = {
         "Left": GestureStabilizer(),
         "Right": GestureStabilizer()
     }
 
-    last_event = "NONE"
+    # Explicit controls state: starts paused and in dry-run mode
+    mode = "DRY_RUN"
+    is_paused = True
+    last_event = "PAUSED (Press E for Live, D for Dry-Run)"
 
     try:
 
@@ -449,22 +620,36 @@ def main():
         if not camera.isOpened():
             raise RuntimeError("Webcam initialization failed.")
 
-        print("=" * 50)
-        print("AIRCOMMAND - STABILIZED GESTURE RECOGNITION")
-        print("=" * 50)
-        print("Maximum hands:", MAX_HANDS)
-        print("Stability duration:", STABILITY_DURATION, "seconds")
-        print("Cooldown:", COOLDOWN_DURATION, "seconds")
-        print("Press Q to exit.")
-        print("=" * 50)
+        print("=" * 60)
+        print("AIRCOMMAND - SAFE KEYBOARD SHORTCUT CONTROLLER")
+        print("=" * 60)
+        print("Startup Mode: DRY-RUN (PAUSED)")
+        print("Controls:")
+        print("  [E] Enable Live Execution Mode (Active)")
+        print("  [D] Switch to Dry-Run Mode (Active)")
+        print("  [P / Space] Pause Execution Immediately")
+        print("  [R] Reload shortcuts.json")
+        print("  [Q] Quit AirCommand")
+        print("=" * 60)
+
+        consecutive_failures = 0
+        max_consecutive_failures = 30
 
         while True:
 
             success, frame = camera.read()
 
             if not success:
-                print("Camera frame unavailable.")
-                break
+                consecutive_failures += 1
+                if consecutive_failures == 1:
+                    print("[CAMERA WARNING] Temporary frame read failure; retrying...")
+                if consecutive_failures >= max_consecutive_failures:
+                    print("[CAMERA ERROR] Camera disconnected or unavailable after retries.")
+                    break
+                time.sleep(0.03)
+                continue
+
+            consecutive_failures = 0
 
             frame = cv2.flip(frame, 1)
 
@@ -509,7 +694,7 @@ def main():
 
                     handedness = result.handedness[hand_index][0]
 
-                    hand_name = handedness.category_name
+                    hand_name = normalize_handedness(handedness.category_name)
 
                     if hand_name not in hand_states:
                         continue
@@ -519,11 +704,19 @@ def main():
                     # Raw gesture recognition
                     raw_gesture = recognize_gesture(landmarks)
 
+                    mapping = shortcut_manager.get_mapping_for_gesture(hand_name, raw_gesture)
+                    hold_s = (mapping.hold_ms / 1000.0) if mapping else None
+                    cd_s = (mapping.cooldown_ms / 1000.0) if mapping else None
+                    trig_mode = mapping.trigger_mode if mapping else "once"
+
                     # Stabilization
                     stable_gesture, status, event = (
                         stabilizers[hand_name].update(
                             raw_gesture,
-                            current_time
+                            current_time,
+                            hold_duration=hold_s,
+                            cooldown_duration=cd_s,
+                            trigger_mode=trig_mode,
                         )
                     )
 
@@ -537,11 +730,17 @@ def main():
                     # New confirmed gesture event
                     if event is not None:
 
-                        last_event = f"{hand_name} -> {event}"
-
-                        print(
-                            f"[GESTURE EVENT] {last_event}"
-                        )
+                        if is_paused:
+                            print(
+                                f"[PAUSED] Ignored gesture event: {hand_name} -> {event}"
+                            )
+                            last_event = f"{hand_name} -> {event} [PAUSED]"
+                        else:
+                            live_exec = (mode == "LIVE")
+                            res = shortcut_manager.handle_event(
+                                hand_name, event, live_execution=live_exec
+                            )
+                            last_event = res.message
 
                     # Draw hand
                     draw_hand(
@@ -550,18 +749,20 @@ def main():
                         HAND_COLORS[hand_name]
                     )
 
-            # Reset a hand if it disappears
+            # Track absence / dropout for lost hands
             for hand_name in ["Left", "Right"]:
 
                 if hand_name not in detected_hands:
 
-                    stabilizers[hand_name].reset()
+                    stabilizers[hand_name].on_tracking_lost(current_time)
 
             # Draw interface
             draw_status_panel(
                 frame,
                 hand_states,
-                last_event
+                last_event,
+                mode,
+                is_paused,
             )
 
             hand_count = len(detected_hands)
@@ -569,7 +770,7 @@ def main():
             cv2.putText(
                 frame,
                 f"Hands Detected: {hand_count}/{MAX_HANDS}",
-                (20, 290),
+                (20, 310),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.65,
                 (255, 255, 255),
@@ -581,8 +782,35 @@ def main():
                 frame
             )
 
-            if cv2.waitKey(1) & 0xFF == ord("q"):
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord("q"):
                 break
+            elif key in (ord("p"), ord("P"), 32):  # P or Space: pause immediately
+                is_paused = True
+                last_event = "PAUSED (Execution Suspended)"
+                stabilizers["Left"].reset(require_release=True)
+                stabilizers["Right"].reset(require_release=True)
+                print("[CONTROL] Execution PAUSED. Pending events discarded; fresh release required.")
+            elif key in (ord("e"), ord("E")):  # E: enable live mode
+                mode = "LIVE"
+                is_paused = False
+                last_event = "LIVE EXECUTION ENABLED"
+                stabilizers["Left"].reset(require_release=True)
+                stabilizers["Right"].reset(require_release=True)
+                print("[CONTROL] Switched to LIVE EXECUTION mode. Fresh gesture required after release.")
+            elif key in (ord("d"), ord("D")):  # D: switch to dry-run mode
+                mode = "DRY_RUN"
+                is_paused = False
+                last_event = "DRY-RUN MODE ENABLED"
+                stabilizers["Left"].reset(require_release=True)
+                stabilizers["Right"].reset(require_release=True)
+                print("[CONTROL] Switched to DRY-RUN mode. Fresh gesture required after release.")
+            elif key in (ord("r"), ord("R")):  # R: reload configuration
+                count = shortcut_manager.load_config()
+                last_event = f"CONFIG RELOADED ({count} mappings)"
+                stabilizers["Left"].reset(require_release=True)
+                stabilizers["Right"].reset(require_release=True)
+                print(f"[CONTROL] Shortcuts configuration reloaded ({count} mappings).")
 
     except Exception as error:
 

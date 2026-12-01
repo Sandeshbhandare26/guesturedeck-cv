@@ -1,0 +1,56 @@
+[2026-12-01 19:15:39] [CAMERA] Connected to camera index 0.
+[2026-12-01 19:15:42] [PAUSED] Ignored Right:FOUR FINGERS
+[2026-12-01 19:15:43] [PAUSED] Ignored Left:FOUR FINGERS
+[2026-12-01 19:16:10] [PAUSED] Ignored Right:FOUR FINGERS
+[2026-12-01 19:16:10] [PAUSED] Ignored Left:FOUR FINGERS
+[2026-12-01 19:17:15] [PAUSED] Ignored Right:ROCK SIGN
+[2026-12-01 19:17:22] [PAUSED] Ignored Left:ROCK SIGN
+[2026-12-01 19:17:28] [PAUSED] Ignored Right:PEACE SIGN
+[2026-12-01 19:17:32] [PAUSED] Ignored Right:PEACE SIGN
+[2026-12-01 19:17:38] [PAUSED] Ignored Left:PEACE SIGN
+[2026-12-01 19:17:43] [PAUSED] Ignored Right:PEACE SIGN
+[2026-12-01 19:17:55] [PAUSED] Ignored Left:PEACE SIGN
+[2026-12-01 19:18:00] [PAUSED] Ignored Right:PEACE SIGN
+[2026-12-01 19:18:07] [PAUSED] Ignored Right:FOUR FINGERS
+[2026-12-01 19:18:09] [PAUSED] Ignored Left:FOUR FINGERS
+[2026-12-01 19:18:22] [PAUSED] Ignored Right:PEACE SIGN
+[2026-12-01 19:18:23] [PAUSED] Ignored Right:PEACE SIGN
+[2026-12-01 19:18:51] [PAUSED] Ignored Right:OPEN PALM
+[2026-12-01 19:18:55] [PAUSED] Ignored Left:OPEN PALM
+[2026-12-01 19:19:47] [CONTROL] Mode changed to LIVE; fresh release required.
+[2026-12-01 19:19:49] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 19:20:36] [DRY RUN] Left:PEACE SIGN -> Copy (ctrl+c)
+[2026-12-01 19:20:41] [DRY RUN] Right:PEACE SIGN -> Paste (ctrl+v)
+[2026-12-01 19:20:47] [CONTROL] Mode changed to LIVE; fresh release required.
+[2026-12-01 19:20:54] [LIVE QUEUED] Left:PEACE SIGN -> Copy (ctrl+c)
+[2026-12-01 19:20:55] [KEYBOARD EXEC] Executed hotkey: ctrl+c
+[2026-12-01 19:20:59] [LIVE QUEUED] Left:PEACE SIGN -> Copy (ctrl+c)
+[2026-12-01 19:20:59] [KEYBOARD EXEC] Executed hotkey: ctrl+c
+[2026-12-01 19:21:07] [LIVE QUEUED] Right:PEACE SIGN -> Paste (ctrl+v)
+[2026-12-01 19:21:07] [KEYBOARD EXEC] Executed hotkey: ctrl+v
+[2026-12-01 19:21:09] [LIVE QUEUED] Right:THUMBS UP -> Save (ctrl+s)
+[2026-12-01 19:21:09] [KEYBOARD EXEC] Executed hotkey: ctrl+s
+[2026-12-01 19:21:37] [CONTROL] Mode changed to LIVE; fresh release required.
+[2026-12-01 19:21:39] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 19:21:41] [CONTROL] Execution PAUSED; fresh release required.
+[2026-12-01 19:21:44] [CONTROL] Execution PAUSED; fresh release required.
+[2026-12-01 19:43:26] [CAMERA] Connected to camera index 0.
+[2026-12-01 19:43:28] [PAUSED] Ignored Right:FOUR FINGERS
+[2026-12-01 19:43:32] [PAUSED] Ignored Right:OK SIGN
+[2026-12-01 19:43:35] [PAUSED] Ignored Left:OK SIGN
+[2026-12-01 19:43:47] [PAUSED] Ignored Right:FOUR FINGERS
+[2026-12-01 19:43:50] [PAUSED] Ignored Right:OK SIGN
+[2026-12-01 19:43:54] [CONTROL] Mode changed to DRY_RUN; fresh release required.
+[2026-12-01 19:43:55] [UNMAPPED] Right:OK SIGN
+[2026-12-01 19:43:58] [UNMAPPED] Right:PINCH
+[2026-12-01 19:44:04] [UNMAPPED] Right:PINCH
+[2026-12-01 19:44:10] [UNMAPPED] Right:PINCH
+[2026-12-01 19:44:12] [UNMAPPED] Right:FOUR FINGERS
+[2026-12-01 19:44:13] [UNMAPPED] Right:FOUR FINGERS
+[2026-12-01 19:44:15] [UNMAPPED] Right:OK SIGN
+[2026-12-01 19:44:16] [UNMAPPED] Right:POINTING UP
+[2026-12-01 19:44:19] [DRY RUN] Right:PEACE SIGN -> Paste (ctrl+v)
+[2026-12-01 19:44:25] [UNMAPPED] Right:OPEN PALM
+[2026-12-01 19:44:27] [UNMAPPED] Left:THUMBS UP
+[2026-12-01 19:44:29] [DRY RUN] Left:PEACE SIGN -> Copy (ctrl+c)
+[2026-12-01 19:44:32] [UNMAPPED] Left:POINTING UP
